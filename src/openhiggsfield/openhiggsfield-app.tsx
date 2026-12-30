@@ -189,8 +189,13 @@ export function OpenHiggsfieldApp({
     MODELS.find((entry) => entry.surface === surface) ??
     MODELS[0]!;
   useEffect(() => {
-    if (model.id !== modelId) setModel(model.id);
-  }, [model.id, modelId, setModel]);
+    /* Read the store itself: the hydration render still sees the default model,
+       and writing its fallback back would overwrite the saved one. */
+    const saved = useActive.getState();
+    if (MODELS.some((entry) => entry.id === saved.model)) return;
+    const next = MODELS.find((entry) => entry.surface === saved.surface) ?? MODELS[0]!;
+    setModel(next.id);
+  }, [modelId, setModel]);
   const setSettings = useSettings((state) => state.set);
 
   const [history, setHistory] = useState<RunRecord[]>([]);
